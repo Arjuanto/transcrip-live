@@ -3,3 +3,6 @@ models/
 __pycache__/
 # hasil transkrip bisa berisi percakapan pribadi
 transkrip*.txt
+build/
+dist/
+*.spec

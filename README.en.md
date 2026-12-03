@@ -30,6 +30,19 @@ Example output (`small` model):
 
 ## Installation
 
+### Easy way: download the exe (no Python needed)
+
+1. Go to the [Releases](https://github.com/Arjuanto/transcrip-live/releases/latest) page and download `transcrip-live-windows-x64.zip`.
+2. Extract the zip to any folder, for example `D:\transcrip-live`.
+3. Double-click `transcrip-live.exe`. It starts right away in meeting mode (`--speaker --mic`).
+
+Notes:
+- On first run, the `small` model (about 460 MB) is downloaded to a `models` folder next to the exe.
+- Windows may show "Windows protected your PC", because this exe has no paid digital signature. Click **More info → Run anyway** if you downloaded it from the Releases page above.
+- All other options still work from PowerShell, for example: `.\transcrip-live.exe "https://www.youtube.com/watch?v=XXXX" --api groq`
+
+### Manual way (with Python)
+
 ```powershell
 git clone https://github.com/Arjuanto/transcrip-live.git
 cd transcrip-live

@@ -14,6 +14,9 @@ STEP = 1      # detik audio baru yang dibaca per putaran (VAD murah, jadi bisa s
 PAUSE = 0.6   # detik hening = kalimat selesai
 MAX_BUF = 15  # detik; di atas ini buffer dipaksa dipotong
 GROQ_MIN = 10  # detik; Groq menagih minimal segini per kiriman
+FROZEN = getattr(sys, "frozen", False)  # True kalau jalan sebagai .exe
+# folder model diletakkan di samping .exe/script, bukan di folder sementara milik exe
+APP_DIR = os.path.dirname(sys.executable if FROZEN else os.path.abspath(__file__))
 HALU = {"terima kasih", "terima kasih telah menonton", "terima kasih sudah menonton",
         "selamat menikmati", "sampai jumpa", "terima kasih.", "subtitle by"}
 
@@ -229,7 +232,7 @@ def main():
     print("Memuat model...", file=sys.stderr)
     # model disimpan di samping script, bukan di cache C:
     model = WhisperModel(a.model, device="auto", compute_type="int8",
-                         download_root=os.path.join(os.path.dirname(os.path.abspath(__file__)), "models"))
+                         download_root=os.path.join(APP_DIR, "models"))
     chunks = youtube_chunks(a.url) if a.url else device_chunks(a.speaker, a.mic)
     print("Mulai mendengarkan... (Ctrl+C untuk berhenti)", file=sys.stderr)
 
@@ -279,7 +282,12 @@ def main():
 
 
 if __name__ == "__main__":
+    if FROZEN and len(sys.argv) == 1:  # exe diklik dua kali: langsung mode meeting
+        sys.argv += ["--speaker", "--mic"]
     try:
         main()
     except KeyboardInterrupt:
         pass
+    finally:
+        if FROZEN:  # supaya jendela tidak langsung tertutup dan pesan error sempat dibaca
+            input("\nTekan Enter untuk menutup...")

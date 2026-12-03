@@ -30,6 +30,19 @@ Contoh hasil (model `small`):
 
 ## Cara pasang
 
+### Cara mudah: unduh exe (tanpa Python)
+
+1. Buka halaman [Releases](https://github.com/Arjuanto/transcrip-live/releases/latest), unduh `transcrip-live-windows-x64.zip`.
+2. Ekstrak zip-nya ke folder mana saja, misalnya `D:\transcrip-live`.
+3. Klik dua kali `transcrip-live.exe`. Script langsung mulai dalam mode meeting (`--speaker --mic`).
+
+Catatan:
+- Saat pertama dijalankan, model `small` (±460 MB) diunduh dulu ke folder `models` di samping exe.
+- Windows mungkin menampilkan peringatan "Windows protected your PC", karena exe ini tidak punya tanda tangan digital berbayar. Klik **More info → Run anyway** kalau kamu mengunduhnya dari halaman Releases di atas.
+- Pilihan lain tetap bisa dipakai lewat PowerShell, misalnya: `.\transcrip-live.exe "https://www.youtube.com/watch?v=XXXX" --api groq`
+
+### Cara manual (dengan Python)
+
 ```powershell
 git clone https://github.com/Arjuanto/transcrip-live.git
 cd transcrip-live
