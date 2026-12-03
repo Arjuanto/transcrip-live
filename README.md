@@ -1,5 +1,11 @@
 # transcrip-live
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)
+![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D6.svg)
+![Bahasa: Indonesia](https://img.shields.io/badge/bahasa-Indonesia-red.svg)
+[![GitHub stars](https://img.shields.io/github/stars/Arjuanto/transcrip-live?style=flat)](https://github.com/Arjuanto/transcrip-live/stargazers)
+
 Transkrip **realtime** Bahasa Indonesia yang jalan di laptop sendiri, tanpa internet untuk proses suaranya dan tanpa biaya API. Memakai [faster-whisper](https://github.com/SYSTRAN/faster-whisper).
 
 Bisa mentranskrip:
