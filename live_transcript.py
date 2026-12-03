@@ -156,7 +156,7 @@ def is_noise(s):
     return (s.no_speech_prob > 0.6 and s.avg_logprob < -1) or s.compression_ratio > 2.4
 
 
-def groq_text(audio, key):
+def groq_text(audio, key, prompt=None):
     """Kirim satu potongan suara ke Groq (gratis, dengan batas kuota), kembalikan teksnya."""
     wav = io.BytesIO()
     with wave.open(wav, "wb") as w:
@@ -164,6 +164,8 @@ def groq_text(audio, key):
         w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
     fields = {"model": "whisper-large-v3", "language": "id", "temperature": "0",
               "response_format": "verbose_json"}
+    if prompt:
+        fields["prompt"] = prompt
     b = "----transcriplive"
     body = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
                     for k, v in fields.items())
@@ -215,6 +217,7 @@ def main():
     p.add_argument("--out", default="transkrip.txt")
     p.add_argument("--api", choices=["groq"],
                    help="proses suara di server Groq (butuh GROQ_API_KEY); model lokal jadi cadangan")
+    p.add_argument("--prompt", help='ejaan yang benar untuk nama/istilah, mis. "Universitas Atma Luhur, Pak Budi, Laravel"')
     a = p.parse_args()
     if bool(a.url) == (a.speaker or a.mic):
         p.error("isi salah satu: URL YouTube, atau --speaker dan/atau --mic")
@@ -245,7 +248,7 @@ def main():
             text = None
             if a.api:
                 try:
-                    text = groq_text(buf[:cut], key)
+                    text = groq_text(buf[:cut], key, a.prompt)
                     if api_err:
                         print("  (Groq tersambung lagi)", file=sys.stderr)
                         api_err = None
@@ -256,10 +259,13 @@ def main():
                         api_err = err
             if text is None:
                 segs, _ = model.transcribe(buf[:cut], language="id", beam_size=1, temperature=0,
-                                           condition_on_previous_text=False)
+                                           condition_on_previous_text=False, initial_prompt=a.prompt)
                 text = " ".join(s.text.strip() for s in segs if not is_noise(s)).strip()
             bufs[label] = buf[cut:]
             # Whisper suka mengarang kalimat penutup ini saat jeda/musik
+            # Whisper kadang mengulang isi --prompt saat suaranya tidak jelas
+            if a.prompt and text.lower().strip(".!? ") == a.prompt.lower().strip(".!? "):
+                text = ""
             if text and text.lower().strip(".!? ") not in HALU:
                 tag = f" [{label}]" if label else ""
                 line = f"[{datetime.datetime.now():%H:%M:%S}]{tag} {text}"

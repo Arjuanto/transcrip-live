@@ -66,6 +66,19 @@ Tekan `Ctrl+C` untuk berhenti. Hasilnya tampil di layar dan disimpan ke `transkr
 
 Contoh: `--model large-v3-turbo`. Model disimpan di folder `models/` di samping script.
 
+### Ejaan nama dan istilah (`--prompt`)
+
+Whisper sering salah menulis nama orang, nama kampus, atau istilah khusus. Beri contoh ejaan yang benar lewat `--prompt`:
+
+```powershell
+.venv\Scripts\python live_transcript.py --speaker --mic --prompt "Kuliah Pemrograman Web di Universitas Atma Luhur bersama Pak Budi, membahas Laravel dan MySQL."
+```
+
+Tips:
+- **Tulis sebagai kalimat biasa**, lengkap dengan huruf kapital dan titik. Whisper meniru gaya tulisan prompt. Kalau prompt hanya berupa daftar kata tanpa titik, hasil transkrip juga ikut kehilangan huruf kapital dan tanda baca.
+- **Buat singkat.** Batasnya sekitar 224 token, kira-kira 2–3 kalimat.
+- Berlaku untuk model lokal dan `--api groq`.
+
 ### Pakai Groq (opsional, gratis dengan batas kuota)
 
 Kalau laptop terasa berat, suara bisa diproses di server [Groq](https://console.groq.com) dengan model `whisper-large-v3`, yang lebih akurat dari `small`.
