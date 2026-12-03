@@ -1,0 +1,87 @@
+# transcrip-live
+
+Transkrip **realtime** Bahasa Indonesia yang jalan di laptop sendiri, tanpa internet untuk proses suaranya dan tanpa biaya API. Memakai [faster-whisper](https://github.com/SYSTRAN/faster-whisper).
+
+Bisa mentranskrip:
+- **YouTube Live** (atau video YouTube biasa) dari link-nya.
+- **Suara laptop**: semua yang keluar dari speaker/headset, jadi bisa untuk Google Meet, Zoom, Teams, Discord, dll.
+- **Mikrofon kamu**, dengan label `[Saya]` dan `[Peserta]` supaya jelas siapa yang bicara.
+
+Contoh hasil:
+
+```
+[19:09:45] [Peserta] Kita sadar ada sesuatu yang tidak beres. Contoh sangat sederhana.
+[19:10:01] [Saya] Setiap tahun selama 7 tahun lebih, sekarang sudah 9 tahun.
+```
+
+## Kebutuhan
+
+- **Windows 10/11** (perekaman suara laptop dan deteksi mute hanya untuk Windows).
+- **Python 3.12**.
+- Ruang disk ±500 MB untuk model `small` (diunduh otomatis saat pertama jalan).
+- Tidak perlu kartu grafis. Kalau ada kartu grafis NVIDIA, otomatis dipakai supaya lebih cepat.
+
+## Cara pasang
+
+```powershell
+git clone https://github.com/Arjuanto/transcrip-live.git
+cd transcrip-live
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+```
+
+## Cara pakai
+
+**Meeting (Meet, Zoom, Teams, Discord, dll):**
+
+```powershell
+.venv\Scripts\python live_transcript.py --speaker --mic
+```
+
+- `--speaker`: rekam suara peserta lain (yang keluar dari speaker/headset).
+- `--mic`: ikut rekam suaramu dari mikrofon.
+
+**YouTube Live:**
+
+```powershell
+.venv\Scripts\python live_transcript.py "https://www.youtube.com/watch?v=XXXX"
+```
+
+Tekan `Ctrl+C` untuk berhenti. Hasilnya tampil di layar dan disimpan ke `transkrip.txt` (bisa diganti dengan `--out nama-file.txt`).
+
+### Pilihan model
+
+| Model | Kecepatan* | Ketepatan |
+|---|---|---|
+| `base` | 1,6 detik | sering salah dengar kata |
+| `small` (default) | 4,3 detik | bagus, sesekali salah satu kata |
+| `large-v3-turbo` | 15,5 detik | paling bagus, paling berat |
+
+\*Waktu proses 40 detik suara di Ryzen 7 5800HS tanpa kartu grafis.
+
+Contoh: `--model large-v3-turbo`. Model disimpan di folder `models/` di samping script.
+
+## Deteksi mute
+
+Kalau memakai `--mic`, script membaca tombol mikrofon di **Zoom** (aplikasi desktop), **Google Meet** (Chrome/Edge), dan **Discord** (aplikasi desktop). Saat kamu mute di sana, suaramu tidak ditranskrip.
+
+Batasannya:
+- Untuk Meet, tab Meet harus sedang aktif di jendelanya.
+- Kalau aplikasi meeting tidak terdeteksi, suaramu tetap ditranskrip.
+- Cara ini membaca tampilan aplikasi, jadi bisa berhenti bekerja kalau Zoom/Meet/Discord mengubah tampilannya.
+- Cara paling andal: pakai tombol mute mikrofon di laptop/Windows. Itu mematikan mic untuk meeting dan untuk script sekaligus.
+
+## Tips
+
+- **Pakai headset.** Kalau suara meeting keluar dari speaker, mikrofon ikut menangkapnya dan kalimat peserta bisa tertulis dua kali.
+- **Jalankan script sebelum meeting mulai.** Kalau kamu pindah perangkat suara (misalnya ke headset Bluetooth) di tengah jalan, jalankan ulang script-nya.
+- `[Peserta]` berarti semua orang selain kamu. Script tidak membedakan peserta satu per satu.
+
+## Etika dan aturan
+
+- **Minta izin** sebelum mentranskrip meeting. Isi meeting menyangkut privasi orang lain.
+- Fitur YouTube memakai [yt-dlp](https://github.com/yt-dlp/yt-dlp). Mengambil audio YouTube secara langsung bisa melanggar Ketentuan Layanan YouTube. Gunakan dengan bijak dan tanggung sendiri risikonya.
+
+## Lisensi
+
+[MIT](LICENSE)
