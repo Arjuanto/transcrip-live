@@ -17,7 +17,7 @@ Bisa mentranskrip:
 
 Contoh hasil (model `small`):
 
-![Contoh hasil transkrip di terminal, dengan label [Peserta] dan [Saya]](docs/contoh.svg)
+![Contoh hasil transkrip di terminal, dengan label [Peserta] dan [Saya]](docs/demo.svg)
 
 <sub>Hasil uji coba: klip berita 40 detik, setengah pertama sebagai suara peserta, setengah kedua sebagai suara mikrofon. Kata "sedihana" (seharusnya "sederhana") adalah salah dengar dari model. Kalimat "5% di" terpotong karena audionya dipindah ke mikrofon di tengah kalimat.</sub>
 

@@ -17,7 +17,7 @@ It can transcribe:
 
 Example output (`small` model):
 
-![Example transcript in a terminal, with [Peserta] and [Saya] labels](docs/contoh.svg)
+![Example transcript in a terminal, with [Peserta] and [Saya] labels](docs/demo.svg)
 
 <sub>Test run: a 40-second Indonesian news clip. The first half was fed in as participant audio and the second half as microphone audio. "sedihana" (should be "sederhana", meaning "simple") is a mishearing by the model. The line ending in "5% di" is cut off because the audio was switched to the microphone mid-sentence.</sub>
 
