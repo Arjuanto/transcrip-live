@@ -13,12 +13,11 @@ Bisa mentranskrip:
 - **Suara laptop**: semua yang keluar dari speaker/headset, jadi bisa untuk Google Meet, Zoom, Teams, Discord, dll.
 - **Mikrofon kamu**, dengan label `[Saya]` dan `[Peserta]` supaya jelas siapa yang bicara.
 
-Contoh hasil:
+Contoh hasil (model `small`):
 
-```
-[19:09:45] [Peserta] Kita sadar ada sesuatu yang tidak beres. Contoh sangat sederhana.
-[19:10:01] [Saya] Setiap tahun selama 7 tahun lebih, sekarang sudah 9 tahun.
-```
+![Contoh hasil transkrip di terminal, dengan label [Peserta] dan [Saya]](docs/contoh.svg)
+
+<sub>Hasil uji coba: klip berita 40 detik, setengah pertama sebagai suara peserta, setengah kedua sebagai suara mikrofon. Kata "sedihana" (seharusnya "sederhana") adalah salah dengar dari model. Kalimat "5% di" terpotong karena audionya dipindah ke mikrofon di tengah kalimat.</sub>
 
 ## Kebutuhan
 
