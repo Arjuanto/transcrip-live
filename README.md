@@ -98,6 +98,8 @@ Kalau laptop terasa berat, suara bisa diproses di server [Groq](https://console.
 
 Kalau kuota habis, internet putus, atau key salah, script otomatis memakai model lokal supaya transkrip tidak berhenti.
 
+Supaya kuota gratis awet, script mengumpulkan kalimat sampai sekitar 10 detik sebelum mengirimnya ke Groq, karena Groq menghitung setiap kiriman minimal 10 detik. Akibatnya, teks muncul sekitar 10–15 detik setelah diucapkan. Dengan cara ini, live 2 jam hanya memakai sekitar setengah dari kuota gratis per jam.
+
 Perlu diingat: dengan `--api groq`, **suara meeting dikirim ke server Groq**. Beri tahu peserta lain.
 
 ## Deteksi mute

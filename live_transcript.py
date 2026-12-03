@@ -13,6 +13,7 @@ RATE = 16000  # whisper butuh 16 kHz mono
 STEP = 1      # detik audio baru yang dibaca per putaran (VAD murah, jadi bisa sering)
 PAUSE = 0.6   # detik hening = kalimat selesai
 MAX_BUF = 15  # detik; di atas ini buffer dipaksa dipotong
+GROQ_MIN = 10  # detik; Groq menagih minimal segini per kiriman
 HALU = {"terima kasih", "terima kasih telah menonton", "terima kasih sudah menonton",
         "selamat menikmati", "sampai jumpa", "terima kasih.", "subtitle by"}
 
@@ -244,6 +245,9 @@ def main():
                 continue
             cut = cut_point(speech, len(buf))
             if cut is None:  # masih di tengah kalimat
+                continue
+            # Groq menghitung tiap kiriman minimal 10 detik: kumpulkan kalimat dulu supaya kuota hemat
+            if a.api and api_err is None and cut == len(buf) < GROQ_MIN * RATE:
                 continue
             text = None
             if a.api:
