@@ -66,6 +66,27 @@ Tekan `Ctrl+C` untuk berhenti. Hasilnya tampil di layar dan disimpan ke `transkr
 
 Contoh: `--model large-v3-turbo`. Model disimpan di folder `models/` di samping script.
 
+### Pakai Groq (opsional, gratis dengan batas kuota)
+
+Kalau laptop terasa berat, suara bisa diproses di server [Groq](https://console.groq.com) dengan model `whisper-large-v3`, yang lebih akurat dari `small`.
+
+1. Daftar di Groq dan buat API key.
+2. Simpan key-nya sekali di PowerShell, lalu buka terminal baru:
+
+   ```powershell
+   setx GROQ_API_KEY "key-kamu"
+   ```
+
+3. Jalankan dengan `--api groq`:
+
+   ```powershell
+   .venv\Scripts\python live_transcript.py --speaker --mic --api groq
+   ```
+
+Kalau kuota habis, internet putus, atau key salah, script otomatis memakai model lokal supaya transkrip tidak berhenti.
+
+Perlu diingat: dengan `--api groq`, **suara meeting dikirim ke server Groq**. Beri tahu peserta lain.
+
 ## Deteksi mute
 
 Kalau memakai `--mic`, script membaca tombol mikrofon di **Zoom** (aplikasi desktop), **Google Meet** (Chrome/Edge), dan **Discord** (aplikasi desktop). Saat kamu mute di sana, suaramu tidak ditranskrip.

@@ -1,9 +1,9 @@
 """Transkrip realtime Bahasa Indonesia: YouTube Live, atau suara laptop (Meet, Zoom, Teams, dll).
 
 Pakai: python live_transcript.py <url-youtube> [--model large-v3-turbo] [--out transkrip.txt]
-       python live_transcript.py --speaker --mic
+       python live_transcript.py --speaker --mic [--api groq]
 """
-import argparse, datetime, os, queue, subprocess, sys, threading, time
+import argparse, datetime, io, json, os, queue, subprocess, sys, threading, time, types, urllib.request, wave
 
 import imageio_ffmpeg, numpy as np, soundcard as sc, yt_dlp
 from faster_whisper import WhisperModel
@@ -156,6 +156,40 @@ def is_noise(s):
     return (s.no_speech_prob > 0.6 and s.avg_logprob < -1) or s.compression_ratio > 2.4
 
 
+def groq_text(audio, key):
+    """Kirim satu potongan suara ke Groq (gratis, dengan batas kuota), kembalikan teksnya."""
+    wav = io.BytesIO()
+    with wave.open(wav, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
+        w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
+    fields = {"model": "whisper-large-v3", "language": "id", "temperature": "0",
+              "response_format": "verbose_json"}
+    b = "----transcriplive"
+    body = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+                    for k, v in fields.items())
+    body += (f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="a.wav"\r\n'
+             f'Content-Type: audio/wav\r\n\r\n').encode() + wav.getvalue() + f"\r\n--{b}--\r\n".encode()
+    req = urllib.request.Request("https://api.groq.com/openai/v1/audio/transcriptions", body, {
+        "Authorization": f"Bearer {key}", "Content-Type": f"multipart/form-data; boundary={b}",
+        "User-Agent": "transcrip-live"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return groq_parse(json.load(r))
+
+
+def groq_parse(d):
+    # hasil Groq punya angka yang sama dengan Whisper lokal, jadi saringan is_noise tetap dipakai
+    segs = [types.SimpleNamespace(**s) for s in d.get("segments") or []]
+    if not segs:
+        return d.get("text", "").strip()
+    return " ".join(s.text.strip() for s in segs if not is_noise(s)).strip()
+
+
+assert groq_parse({"text": "x", "segments": [
+    {"text": " Halo semua.", "no_speech_prob": 0.01, "avg_logprob": -0.2, "compression_ratio": 1.1},
+    {"text": " Terima kasih.", "no_speech_prob": 0.9, "avg_logprob": -1.5, "compression_ratio": 1.0}]}) == "Halo semua."
+assert groq_parse({"text": " Halo "}) == "Halo"
+
+
 def cut_point(speech, n):
     """Sampel tempat audio dipotong, atau None kalau orang masih bicara.
     Potong di akhir bicara kalau sudah ada jeda; kalau buffer penuh, potong di jeda terakhir."""
@@ -179,9 +213,14 @@ def main():
     p.add_argument("--model", default="small",
                    help="large-v3-turbo (akurat) / small (ringan) / base (paling ringan)")
     p.add_argument("--out", default="transkrip.txt")
+    p.add_argument("--api", choices=["groq"],
+                   help="proses suara di server Groq (butuh GROQ_API_KEY); model lokal jadi cadangan")
     a = p.parse_args()
     if bool(a.url) == (a.speaker or a.mic):
         p.error("isi salah satu: URL YouTube, atau --speaker dan/atau --mic")
+    key = os.environ.get("GROQ_API_KEY", "").strip()
+    if a.api and not key:
+        p.error('--api groq butuh API key. Jalankan sekali di PowerShell: setx GROQ_API_KEY "key-kamu", lalu buka terminal baru')
 
     print("Memuat model...", file=sys.stderr)
     # model disimpan di samping script, bukan di cache C:
@@ -192,6 +231,7 @@ def main():
 
     vad = VadOptions(min_silence_duration_ms=400)
     bufs = {}  # buffer terpisah per sumber, supaya tiap kalimat tahu siapa yang bicara
+    api_err = None  # supaya pesan gagal Groq tidak diulang tiap kalimat
     with open(a.out, "a", encoding="utf-8") as f:
         for label, chunk in chunks:
             buf = bufs[label] = np.concatenate([bufs.get(label, np.zeros(0, np.float32)), chunk])
@@ -202,10 +242,23 @@ def main():
             cut = cut_point(speech, len(buf))
             if cut is None:  # masih di tengah kalimat
                 continue
-            segs, _ = model.transcribe(buf[:cut], language="id", beam_size=1, temperature=0,
-                                       condition_on_previous_text=False)
+            text = None
+            if a.api:
+                try:
+                    text = groq_text(buf[:cut], key)
+                    if api_err:
+                        print("  (Groq tersambung lagi)", file=sys.stderr)
+                        api_err = None
+                except Exception as e:  # kuota habis, internet putus, key salah: pakai model lokal
+                    err = getattr(e, "code", None) or type(e).__name__
+                    if err != api_err:
+                        print(f"  (Groq gagal: {err}, pakai model lokal dulu)", file=sys.stderr)
+                        api_err = err
+            if text is None:
+                segs, _ = model.transcribe(buf[:cut], language="id", beam_size=1, temperature=0,
+                                           condition_on_previous_text=False)
+                text = " ".join(s.text.strip() for s in segs if not is_noise(s)).strip()
             bufs[label] = buf[cut:]
-            text = " ".join(s.text.strip() for s in segs if not is_noise(s)).strip()
             # Whisper suka mengarang kalimat penutup ini saat jeda/musik
             if text and text.lower().strip(".!? ") not in HALU:
                 tag = f" [{label}]" if label else ""
